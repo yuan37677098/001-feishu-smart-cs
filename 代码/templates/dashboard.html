@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>飞小书 · 数据看板 v2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f5f6f7;
+            padding: 24px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .header h1 { font-size: 22px; color: #1f2329; }
+        .header a {
+            color: #3370ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        /* 指标卡片 */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e8e8e8;
+        }
+        .card .label { font-size: 13px; color: #8f959e; margin-bottom: 8px; }
+        .card .value { font-size: 28px; font-weight: 600; color: #1f2329; }
+        .card .sub { font-size: 12px; color: #8f959e; margin-top: 4px; }
+        .card.highlight .value { color: #3370ff; }
+        .card.green .value { color: #52c41a; }
+        .card.orange .value { color: #faad14; }
+        .card.red .value { color: #ff4d4f; }
+
+        .section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e8e8e8;
+            margin-bottom: 16px;
+        }
+        .section h2 { font-size: 16px; color: #1f2329; margin-bottom: 16px; }
+
+        /* 两列布局 */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* 柱状图 */
+        .chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            height: 160px;
+            padding-top: 20px;
+        }
+        .chart .bar-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .chart .bar {
+            width: 100%;
+            max-width: 40px;
+            background: linear-gradient(180deg, #3370ff, #5b8def);
+            border-radius: 4px 4px 0 0;
+            min-height: 4px;
+            transition: height 0.3s;
+        }
+        .chart .bar-label {
+            font-size: 11px;
+            color: #8f959e;
+            margin-top: 6px;
+        }
+        .chart .bar-val {
+            font-size: 11px;
+            color: #1f2329;
+            margin-bottom: 4px;
+        }
+
+        /* 饼图替代：条形分布 */
+        .dist-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .dist-bar .dist-label {
+            width: 80px;
+            font-size: 13px;
+            color: #1f2329;
+            text-align: right;
+        }
+        .dist-bar .dist-track {
+            flex: 1;
+            height: 24px;
+            background: #f5f6f7;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .dist-bar .dist-fill {
+            height: 100%;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding-left: 8px;
+            font-size: 12px;
+            color: #fff;
+            font-weight: 500;
+            min-width: 30px;
+        }
+        .dist-fill.green { background: #52c41a; }
+        .dist-fill.yellow { background: #faad14; }
+        .dist-fill.red { background: #ff4d4f; }
+        .dist-fill.blue { background: #3370ff; }
+        .dist-fill.gray { background: #8f959e; }
+
+        /* 热门问题 */
+        .hot-list { list-style: none; }
+        .hot-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+        .hot-list li:last-child { border-bottom: none; }
+        .hot-list .q { color: #1f2329; }
+        .hot-list .c {
+            background: #e8f3ff;
+            color: #3370ff;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .empty { text-align: center; padding: 40px; color: #8f959e; }
+
+        @media (max-width: 768px) {
+            .two-col { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 飞小书 · 数据看板 v2</h1>
+        <a href="/">← 返回客服对话</a>
+    </div>
+
+    <!-- 核心指标卡片 -->
+    <div class="cards">
+        <div class="card highlight">
+            <div class="label">今日对话</div>
+            <div class="value" id="today">-</div>
+        </div>
+        <div class="card">
+            <div class="label">总对话数</div>
+            <div class="value" id="total">-</div>
+        </div>
+        <div class="card">
+            <div class="label">知识库命中率</div>
+            <div class="value" id="kb_rate">-</div>
+            <div class="sub">用户问题在知识库中找到答案的比例</div>
+        </div>
+        <div class="card green">
+            <div class="label">AI 自主解决率</div>
+            <div class="value" id="ai_resolution">-</div>
+            <div class="sub">未转人工且未复访的会话占比</div>
+        </div>
+        <div class="card red">
+            <div class="label">转人工率</div>
+            <div class="value" id="transfer_rate">-</div>
+            <div class="sub">AI建议转人工的占比</div>
+        </div>
+        <div class="card">
+            <div class="label">平均匹配度</div>
+            <div class="value" id="avg_confidence">-</div>
+        </div>
+        <div class="card">
+            <div class="label">用户满意度</div>
+            <div class="value" id="satisfaction">-</div>
+        </div>
+        <div class="card">
+            <div class="label">平均响应时间</div>
+            <div class="value" id="latency">-</div>
+        </div>
+    </div>
+
+    <div class="two-col">
+        <!-- 路由分布 -->
+        <div class="section">
+            <h2>路由类型分布</h2>
+            <div id="route_dist">
+                <div class="dist-bar">
+                    <div class="dist-label">AI 自主回答</div>
+                    <div class="dist-track"><div class="dist-fill green" id="route_auto">0</div></div>
+                </div>
+                <div class="dist-bar">
+                    <div class="dist-label">仅供参考</div>
+                    <div class="dist-track"><div class="dist-fill yellow" id="route_suggest">0</div></div>
+                </div>
+                <div class="dist-bar">
+                    <div class="dist-label">建议转人工</div>
+                    <div class="dist-track"><div class="dist-fill red" id="route_transfer">0</div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 置信度分布 -->
+        <div class="section">
+            <h2>匹配度分布</h2>
+            <div id="conf_dist">
+                <div class="dist-bar">
+                    <div class="dist-label">高 (>70%)</div>
+                    <div class="dist-track"><div class="dist-fill green" id="conf_high">0</div></div>
+                </div>
+                <div class="dist-bar">
+                    <div class="dist-label">中 (40-70%)</div>
+                    <div class="dist-track"><div class="dist-fill yellow" id="conf_mid">0</div></div>
+                </div>
+                <div class="dist-bar">
+                    <div class="dist-label">低 (<40%)</div>
+                    <div class="dist-track"><div class="dist-fill red" id="conf_low">0</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 趋势图 -->
+    <div class="section">
+        <h2>最近 7 天对话趋势</h2>
+        <div class="chart" id="chart"></div>
+    </div>
+
+    <!-- 热门问题 -->
+    <div class="section">
+        <h2>热门问题 Top 10</h2>
+        <ul class="hot-list" id="hot_list"></ul>
+    </div>
+
+    <script>
+        async function loadStats() {
+            try {
+                const resp = await fetch('/api/stats');
+                const d = await resp.json();
+
+                // 基础指标
+                document.getElementById('today').textContent = d.today;
+                document.getElementById('total').textContent = d.total;
+                document.getElementById('kb_rate').textContent = d.kb_rate + '%';
+                document.getElementById('satisfaction').textContent = d.satisfaction + '%';
+                document.getElementById('latency').textContent = d.avg_latency + 's';
+                document.getElementById('avg_confidence').textContent = d.avg_confidence + '%';
+
+                // 新增指标
+                document.getElementById('ai_resolution').textContent = d.ai_resolution_rate + '%';
+                document.getElementById('transfer_rate').textContent = d.transfer_rate + '%';
+
+                // 路由分布
+                const routeTotal = d.route_distribution.auto + d.route_distribution.suggest + d.route_distribution.transfer || 1;
+                setDistBar('route_auto', d.route_distribution.auto, routeTotal);
+                setDistBar('route_suggest', d.route_distribution.suggest, routeTotal);
+                setDistBar('route_transfer', d.route_distribution.transfer, routeTotal);
+
+                // 置信度分布
+                const confTotal = d.confidence_distribution.high + d.confidence_distribution.mid + d.confidence_distribution.low || 1;
+                setDistBar('conf_high', d.confidence_distribution.high, confTotal);
+                setDistBar('conf_mid', d.confidence_distribution.mid, confTotal);
+                setDistBar('conf_low', d.confidence_distribution.low, confTotal);
+
+                // 趋势图
+                const chartEl = document.getElementById('chart');
+                const daily = d.daily.reverse();
+                if (daily.length === 0) {
+                    chartEl.innerHTML = '<div class="empty">暂无数据</div>';
+                } else {
+                    const maxVal = Math.max(...daily.map(r => r.count), 1);
+                    chartEl.innerHTML = daily.map(r => `
+                        <div class="bar-group">
+                            <div class="bar-val">${r.count}</div>
+                            <div class="bar" style="height: ${r.count / maxVal * 120}px"></div>
+                            <div class="bar-label">${r.date.slice(5)}</div>
+                        </div>
+                    `).join('');
+                }
+
+                // 热门问题
+                const hotEl = document.getElementById('hot_list');
+                if (d.hot_questions.length === 0) {
+                    hotEl.innerHTML = '<div class="empty">暂无数据，去和飞小书聊几句吧！</div>';
+                } else {
+                    hotEl.innerHTML = d.hot_questions.map(q => `
+                        <li>
+                            <span class="q">${q.question}</span>
+                            <span class="c">${q.count}次</span>
+                        </li>
+                    `).join('');
+                }
+            } catch (e) {
+                document.getElementById('today').textContent = '加载失败';
+            }
+        }
+
+        function setDistBar(id, value, total) {
+            const el = document.getElementById(id);
+            const pct = Math.round(value / total * 100);
+            el.style.width = Math.max(pct, 8) + '%';
+            el.textContent = value + ' (' + pct + '%)';
+        }
+
+        loadStats();
+        setInterval(loadStats, 30000);
+    </script>
+</body>
+</html>

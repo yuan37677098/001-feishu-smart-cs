@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>飞小书 · AI 智能客服</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- 侧边栏 -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">🤖</div>
+                <h1>飞小书</h1>
+                <span class="badge">AI 智能客服 v2</span>
+            </div>
+            <div class="examples">
+                <p class="examples-title">试试问我：</p>
+                <button class="example-btn" data-q="如何修改密码？">如何修改密码？</button>
+                <button class="example-btn" data-q="怎么创建群聊？">怎么创建群聊？</button>
+                <button class="example-btn" data-q="多维表格能导出Excel吗？">多维表格能导出Excel吗？</button>
+                <button class="example-btn" data-q="视频会议最多支持多少人？">视频会议最多支持多少人？</button>
+                <button class="example-btn" data-q="个人版和企业版有什么区别？">个人版和企业版有什么区别？</button>
+                <button class="example-btn" data-q="飞书能帮我订外卖吗？">飞书能帮我订外卖吗？（测试转人工）</button>
+            </div>
+            <div class="sidebar-footer">
+                <a href="/dashboard" target="_blank">📊 数据看板</a>
+            </div>
+        </aside>
+
+        <!-- 聊天区域 -->
+        <main class="chat-area">
+            <div class="chat-header">
+                <span>飞小书在线 · 智能路由模式 · 随时为你解答</span>
+            </div>
+            <div class="messages" id="messages">
+                <div class="msg bot">
+                    <div class="avatar">🤖</div>
+                    <div class="bubble">
+                        <p>您好！我是飞小书，飞书官方智能客服助手 😊</p>
+                        <p>我会根据问题匹配度自动判断：能答的我直接答，答不了的会帮您转人工。</p>
+                        <p>请问有什么可以帮助您的？</p>
+                    </div>
+                </div>
+            </div>
+            <div class="input-area">
+                <div class="input-wrap">
+                    <input type="text" id="input" placeholder="输入你的飞书使用问题..." autocomplete="off">
+                    <button id="send" title="发送">➤</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>

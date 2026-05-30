@@ -1,0 +1,27 @@
+# 文档（全部不上传）
+文档/
+
+# API 密钥和敏感文件
+.env
+*.key
+
+# 数据库（本地运行生成）
+*.db
+*.sqlite
+*.sqlite3
+
+# 向量数据库（本地构建）
+chroma_db/
+代码/chroma_db/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 合成数据（可重新生成）
+代码/data/
+代码/chunks.json
+
+# IDE
+.vscode/
+.idea/
